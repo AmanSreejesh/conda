@@ -49,12 +49,12 @@ def _get_bom_encoding(path: Path) -> str | None:
     return None
 
 
-def yield_lines(path, detect_bom=False):
+def yield_lines(path, detect_bom: bool = False):
     """Generator function for lines in file.  Empty generator if path does not exist.
 
     Args:
         path (str): path to file
-        detect_bom (bool): use the encoding given by a UTF-8 or UTF-16 byte order mark.
+        detect_bom: Use the encoding given by a UTF-8 or UTF-16 byte order mark.
             Leave off for files conda appends to, which can mix encodings.
 
     Returns:
