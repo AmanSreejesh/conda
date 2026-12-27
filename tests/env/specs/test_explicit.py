@@ -1,5 +1,8 @@
 # Copyright (C) 2012 Anaconda, Inc
 # SPDX-License-Identifier: BSD-3-Clause
+from codecs import BOM_UTF8, BOM_UTF16_BE, BOM_UTF16_LE
+from pathlib import Path
+
 import pytest
 
 from conda.env.specs.explicit import ExplicitSpec
@@ -31,3 +34,20 @@ def test_environment():
     assert isinstance(spec.env, Environment)
     assert len(spec.env.explicit_packages) > 0
     assert "ca-certificates" in [pkg.name for pkg in spec.env.explicit_packages]
+
+
+@pytest.mark.parametrize(
+    "bom,encoding",
+    [
+        (BOM_UTF8, "utf-8"),
+        (BOM_UTF16_LE, "utf-16-le"),
+        (BOM_UTF16_BE, "utf-16-be"),
+    ],
+)
+def test_byte_order_mark(tmp_path: Path, bom: bytes, encoding: str):
+    source = support_file("explicit.txt")
+    path = tmp_path / "explicit.txt"
+    path.write_bytes(bom + Path(source).read_text().encode(encoding))
+    spec = ExplicitSpec(filename=str(path))
+    assert spec.can_handle()
+    assert spec.env.explicit_packages == ExplicitSpec(source).env.explicit_packages

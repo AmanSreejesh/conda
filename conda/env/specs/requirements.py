@@ -55,7 +55,7 @@ class RequirementsSpec(EnvironmentSpecBase):
 
         # Ensure this is not an explicit file. Requirements.txt and explicit files
         # may sometimes share file extension.
-        dependencies_list = list(yield_lines(self.filename))
+        dependencies_list = list(yield_lines(self.filename, detect_bom=True))
         for dep in dependencies_list:
             # Ensure the file is not an explicit file
             if dep == "@EXPLICIT":
@@ -85,7 +85,7 @@ class RequirementsSpec(EnvironmentSpecBase):
             raise ValueError("No filename provided")
 
         # Convert generator to list since Dependencies needs to access it multiple times
-        dependencies_list = list(yield_lines(self.filename))
+        dependencies_list = list(yield_lines(self.filename, detect_bom=True))
         requested_packages = [MatchSpec(dep) for dep in dependencies_list]
 
         return Environment(

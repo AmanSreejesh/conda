@@ -43,7 +43,7 @@ class ExplicitSpec(EnvironmentSpecBase):
             raise CondaValueError("No filename provided")
 
         # Ensure the file has the "@EXPLICIT" marker
-        dependencies_list = list(yield_lines(self.filename))
+        dependencies_list = list(yield_lines(self.filename, detect_bom=True))
         if EXPLICIT_MARKER in dependencies_list:
             return True
         else:
@@ -66,7 +66,7 @@ class ExplicitSpec(EnvironmentSpecBase):
             raise CondaValueError("No filename provided")
 
         # Convert generator to list since Dependencies needs to access it multiple times
-        dependencies_list = list(yield_lines(self.filename))
+        dependencies_list = list(yield_lines(self.filename, detect_bom=True))
         explicit_packages = get_package_records_from_explicit(dependencies_list)
 
         return Environment(

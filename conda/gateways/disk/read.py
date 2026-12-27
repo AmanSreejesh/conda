@@ -7,6 +7,7 @@ from __future__ import annotations
 import hashlib
 import os
 from base64 import b64encode
+from codecs import BOM_UTF8, BOM_UTF16_BE, BOM_UTF16_LE
 from collections import namedtuple
 from errno import ENOENT
 from itertools import chain
@@ -37,11 +38,24 @@ log = getLogger(__name__)
 listdir = lambda d: list(entry.name for entry in os.scandir(d))
 
 
-def yield_lines(path):
+def _get_bom_encoding(path: Path) -> str | None:
+    """Return the encoding given by a byte order mark, None if there is no mark."""
+    with path.open("rb") as f:
+        start = f.read(3)
+    if start.startswith(BOM_UTF8):
+        return "utf-8-sig"
+    if start.startswith((BOM_UTF16_LE, BOM_UTF16_BE)):
+        return "utf-16"
+    return None
+
+
+def yield_lines(path, detect_bom=False):
     """Generator function for lines in file.  Empty generator if path does not exist.
 
     Args:
         path (str): path to file
+        detect_bom (bool): use the encoding given by a UTF-8 or UTF-16 byte order mark.
+            Leave off for files conda appends to, which can mix encodings.
 
     Returns:
         iterator: each line in file, not starting with '#'
@@ -49,7 +63,7 @@ def yield_lines(path):
     """
     try:
         path = Path(path)
-        with path.open() as f:
+        with path.open(encoding=_get_bom_encoding(path) if detect_bom else None) as f:
             for line in f:
                 line = line.strip()
                 if line and not line.startswith("#"):

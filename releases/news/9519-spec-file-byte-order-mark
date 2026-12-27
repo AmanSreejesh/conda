@@ -1,0 +1,3 @@
+### Bug fixes
+
+* Fix reading requirements and explicit files that start with a UTF-16 or UTF-8 byte order mark, such as those written by `conda list --export > requirements.txt` in Windows PowerShell 5.1. (#9519)
